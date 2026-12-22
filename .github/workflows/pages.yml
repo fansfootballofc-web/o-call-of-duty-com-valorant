@@ -32,6 +32,9 @@ jobs:
       - name: Validate JavaScript syntax
         run: node --check src/main.js
 
+      - name: Verify runtime files
+        run: test -f index.html && test -f style.css && test -f src/main.js && test -f ASSET_LIBRARY.md
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
