@@ -186,6 +186,7 @@ async function loadMap(key) {
   const data = ASSETS[key];
   if (!data) return;
   mode = 'map';
+  studioRoot.visible = false;
   operatorPanel.hidden = true;
   if (operatorRoot) operatorRoot.visible = false;
   setProgress(4, 'CARREGANDO ' + data.title, 'Buscando o cenário GLB original e seus materiais...');
