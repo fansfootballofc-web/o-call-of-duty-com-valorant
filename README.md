@@ -13,9 +13,15 @@ Projeto novo e independente, criado como uma base **asset-first** para um FPS t�
 - Presets gráficos High e Ultra.
 - Biblioteca e licenças documentadas em [ASSET_LIBRARY.md](./ASSET_LIBRARY.md).
 
-## Abrir
+## Ativar a primeira publicação
 
-O site está preparado para GitHub Pages. Depois que o workflow de deploy terminar, abra:
+Como este repositório acabou de ser criado, é necessário habilitar o Pages uma vez:
+
+1. Abra [Settings → Pages](https://github.com/fansfootballofc-web/o-call-of-duty-com-valorant/settings/pages).
+2. Em **Build and deployment**, selecione **GitHub Actions** como Source.
+3. Salve. O workflow publica o site a cada atualização na branch `main`.
+
+O site ficará disponível em:
 
 https://fansfootballofc-web.github.io/o-call-of-duty-com-valorant/
 
