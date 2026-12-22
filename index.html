@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <meta name="description" content="Projeto FPS tático 3D — cenário, operadores e assets licenciados.">
+  <title>FRONTLINE — Tactical FPS</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdn.3dassets.dev" crossorigin>
+  <link rel="preconnect" href="https://grab3d.com" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="app">
+    <canvas id="world" aria-label="Visualização tridimensional do cenário"></canvas>
+    <div class="vignette"></div>
+    <div class="scanline"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Frontline início">
+        <span class="brand-mark">F</span>
+        <span class="brand-copy"><strong>FRONTLINE</strong><small>TACTICAL SYSTEMS</small></span>
+      </a>
+      <div class="top-center">
+        <span class="live-dot"></span><span>BUILD 001</span><i></i><span>ASSET-FIRST PROTOTYPE</span>
+      </div>
+      <div class="top-right">
+        <span class="connection"><b></b> 3D ENGINE ONLINE</span>
+        <span class="top-divider"></span>
+        <button id="quality-button" class="quality-button" type="button">QUALITY <strong>HIGH</strong></button>
+      </div>
+    </header>
+
+    <aside class="left-panel">
+      <div class="eyebrow"><span>01</span> / OPERAÇÃO TÁTICA</div>
+      <h1>DOMINE<br><em>O TERRENO.</em></h1>
+      <p class="intro">Um novo FPS construído sobre cenários 3D e personagens prontos, com foco em escala real, materiais PBR e animação de verdade.</p>
+
+      <div class="panel-rule"></div>
+      <div class="mission-label">AMBIENTE SELECIONADO</div>
+      <div class="map-title" id="map-title">HILL TOWN</div>
+      <p class="map-description" id="map-description">Vila tática modular · cenário completo</p>
+
+      <div class="map-selector">
+        <button class="map-option active" data-map="tactical" type="button">
+          <span class="map-number">01</span><span><b>HILL TOWN</b><small>COMBATE TÁTICO · 200 PEÇAS</small></span><span class="option-arrow">↗</span>
+        </button>
+        <button class="map-option" data-map="hero" type="button">
+          <span class="map-number">02</span><span><b>HARBOUR PAYLOAD</b><small>HERO SHOOTER · 8 PERSONAGENS</small></span><span class="option-arrow">↗</span>
+        </button>
+      </div>
+
+      <div class="panel-rule second-rule"></div>
+      <div class="asset-stats">
+        <div><b id="stat-models">48</b><small>MODELOS NA CENA</small></div>
+        <div><b id="stat-triangles">107K</b><small>TRIÂNGULOS</small></div>
+      </div>
+      <button class="primary-action" id="inspect-operator" type="button">
+        <span>INSPECIONAR OPERADOR</span><b>↗</b>
+      </button>
+      <div class="legal-note"><span class="legal-dot"></span> ASSETS LICENCIADOS · CONTEÚDO ORIGINAL</div>
+    </aside>
+
+    <section class="right-hud">
+      <div class="hud-top">
+        <span class="hud-label">VISUALIZAÇÃO 3D</span>
+        <span class="hud-coordinate" id="scene-coordinates">Y-UP / METRIC SCALE</span>
+      </div>
+      <div class="hud-crosshair"><span></span><span></span></div>
+      <div class="hud-bottom">
+        <span id="scene-status">CARREGANDO CENÁRIO...</span>
+        <span class="drag-hint"><b>ARRASTE</b> PARA GIRAR · SCROLL PARA ZOOM</span>
+      </div>
+    </section>
+
+    <section id="operator-panel" class="operator-panel" hidden>
+      <div class="operator-panel-head">
+        <div><div class="eyebrow"><span>02</span> / PERSONAGEM 3D</div><h2>OPERADOR <em>REALISTA</em></h2></div>
+        <button id="close-operator" class="close-button" type="button" aria-label="Fechar painel">×</button>
+      </div>
+      <p>Modelo humano rigado com uniforme, equipamentos e texturas PBR. A escala é medida pelo bounding box real do arquivo 3D.</p>
+      <div class="operator-meta">
+        <span><small>ALTURA ALVO</small><b>1,70 M</b></span>
+        <span><small>TEXTURAS</small><b>PBR 2K</b></span>
+        <span><small>ANIMAÇÕES</small><b>WALK / RUN</b></span>
+      </div>
+      <button id="play-animation" class="secondary-action" type="button" disabled>CARREGAR ANIMAÇÃO</button>
+      <button id="return-map" class="text-action" type="button">VOLTAR AO CENÁRIO ↗</button>
+    </section>
+
+    <div id="loading" class="loading-screen">
+      <div class="loader-brand"><span class="brand-mark">F</span> FRONTLINE</div>
+      <div class="loader-line"><span id="loading-progress"></span></div>
+      <div class="loader-copy"><span id="loading-title">INICIALIZANDO MOTOR 3D</span><b id="loading-percent">00%</b></div>
+      <p id="loading-detail">Preparando iluminação, materiais e biblioteca de modelos...</p>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      <div><span>FRONTLINE PROJECT</span><i></i><span>THREE.JS / WEBGL</span></div>
+      <div><span>WASD FUTURE CONTROLS</span><i></i><span>BUILD 001</span></div>
+    </footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
