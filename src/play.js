@@ -22,22 +22,22 @@ function fit(model,height){model.updateMatrixWorld(true);let b=new THREE.Box3().
 async function loadAssets(){
  const [rifle,shotgun,enemy]=await Promise.all([
   glb('https://cdn.3dassets.dev/assets/19437/v1/model.glb'),
-  glb('https://cdn.3dassets.dev/assets/194??/v1/model.glb').catch(()=>null),
+  glb('https://cdn.3dassets.dev/assets/19430/v1/model.glb').catch(()=>null),
   glb('https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb').catch(()=>null)
  ]);
- addWeapon(rifle,'BATTLE RIFLE');if(shotgun)addWeapon(shotgun,'SHOTGUN');
+ addWeapon(rifle,'BATTLE RIFLE');if(shotgun)addWeapon(shotgun,'PISTOL');
  for(let i=0;i<5;i++){let p;if(enemy){p=fit(enemy.clone(true),1.78);p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}else p=addFallbackPerson(0,0);p.position.set((i-2)*3,0,-13-(i%2)*4);p.rotation.y=Math.PI;scene.add(p);targets.push({root:p,hp:100,alive:true,home:p.position.clone(),phase:i*.8})}
 }
 const weaponRoot=new THREE.Group();camera.add(weaponRoot);scene.add(camera);let activeWeapon='rifle',ammo=30,reserve=120,reloading=false,shotCooldown=0,weaponModel=null,weaponKick=0;
-const weapons={rifle:{url:'https://cdn.3dassets.dev/assets/19437/v1/model.glb',name:'BATTLE RIFLE',mag:30,damage:34},shotgun:{url:'https://cdn.3dassets.dev/assets/194??/v1/model.glb',name:'SHOTGUN',mag:8,damage:75}};
-async function addWeapon(model,name){weaponModel=model;weaponRoot.clear();model.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(model),size=b.getSize(new THREE.Vector3());model.scale.setScalar(.82/Math.max(size.z,size.x));model.rotation.y=Math.PI;model.position.set(.34,-.29,-.7);weaponRoot.add(model);weaponRoot.userData.name=name}
+const weapons={rifle:{url:'https://cdn.3dassets.dev/assets/19437/v1/model.glb',name:'BATTLE RIFLE',mag:30,damage:34},pistol:{url:'https://cdn.3dassets.dev/assets/19430/v1/model.glb',name:'PISTOL',mag:8,damage:75}};
+async function addWeapon(model,name){weaponModel=model;weaponRoot.clear();model.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(model),size=b.getSize(new THREE.Vector3());const desired=name==='PISTOL'?.23:.82;model.scale.setScalar(desired/Math.max(size.z,size.x));model.rotation.y=Math.PI;model.position.set(.34,-.29,-.7);weaponRoot.add(model);weaponRoot.userData.name=name}
 async function switchWeapon(key){activeWeapon=key;const data=weapons[key];ammo=data.mag;document.querySelector('#weapon-name').textContent=data.name;document.querySelector('#ammo').textContent=ammo;document.querySelector('#reserve').textContent=reserve;try{const model=await glb(data.url);addWeapon(model,data.name)}catch(e){notify('MODELO ALTERNATIVO MANTIDO')}}
 function notify(t){const el=document.querySelector('#message');el.textContent=t;setTimeout(()=>{if(el.textContent===t)el.textContent=''},1300)}
 const keys={};let started=false,locked=false,velocityY=0,health=100;const ray=new THREE.Raycaster();const forward=new THREE.Vector3(),right=new THREE.Vector3();let last=performance.now(),fpsFrames=0,fpsTime=0;
 function start(){started=true;document.querySelector('#start').style.display='none';canvas.requestPointerLock?.()}
 document.querySelector('#startbtn').addEventListener('click',start);
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(started&&!locked)document.querySelector('#start').style.display='flex'});
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')switchWeapon('rifle');if(e.code==='Digit2')switchWeapon('shotgun');if(e.code==='KeyR')reload();if(e.code==='Space'&&Math.abs(camera.position.y-1.7)<.08)velocityY=5.2});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')switchWeapon('rifle');if(e.code==='Digit2')switchWeapon('pistol');if(e.code==='KeyR')reload();if(e.code==='Space'&&Math.abs(camera.position.y-1.7)<.08)velocityY=5.2});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('mousemove',e=>{if(!locked)return;camera.rotation.order='YXZ';camera.rotation.y-=e.movementX*.0022;camera.rotation.x-=e.movementY*.0022;camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x,-1.45,1.45)});
 document.addEventListener('mousedown',e=>{if(e.button===0&&locked)shoot()});
