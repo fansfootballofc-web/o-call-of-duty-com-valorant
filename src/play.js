@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone as cloneSkinned} from 'three/addons/utils/SkeletonUtils.js';
 
 const canvas=document.querySelector('#game'), loader=new GLTFLoader();
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aabb0);scene.fog=new THREE.Fog(0x9aabb0,38,115);
@@ -15,18 +16,19 @@ function box(x,y,z,sx,sy,sz,color){const o=new THREE.Mesh(new THREE.BoxGeometry(
 for(let i=0;i<12;i++){const x=(i%4-1.5)*8,z=-12-Math.floor(i/4)*9;box(x,1.1,z,3.1,2.2,1.5,[0x777d78,0x8a806e,0x586d68][i%3]);box(x,2.35,z,.2,.12,1.55,0x343b3a)}
 for(let i=0;i<14;i++){const x=(i%7-3)*5.5;box(x,1,-35,4,2,.5,0x697b72)}
 const mats=[mat(0x17211f),mat(0x6e7668),mat(0x293b39)];
-const targets=[];let score=0;
+const targets=[];let score=0;let enemyClips=[];
 function addFallbackPerson(x,z){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.65,5,10),mats[0]);torso.position.y=1.05;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,16,12),mat(0xb98768));head.position.y=1.62;g.add(head);for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.55,4,8),mats[1]);leg.position.set(s*.13,.38,0);g.add(leg)}g.position.set(x,0,z);scene.add(g);return g}
 async function glb(url){return (await loader.loadAsync(url)).scene}
 function fit(model,height){model.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3());model.scale.multiplyScalar(height/s.y);model.updateMatrixWorld(true);b.setFromObject(model);const c=b.getCenter(new THREE.Vector3());model.position.x-=c.x;model.position.z-=c.z;model.position.y-=b.min.y;return model}
 async function loadAssets(){
- const [rifle,shotgun,enemy]=await Promise.all([
+ const [rifle,pistol,enemyGltf]=await Promise.all([
   glb('https://cdn.3dassets.dev/assets/19437/v1/model.glb'),
   glb('https://cdn.3dassets.dev/assets/19430/v1/model.glb').catch(()=>null),
   glb('https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb').catch(()=>null)
  ]);
- addWeapon(rifle,'BATTLE RIFLE');if(shotgun)addWeapon(shotgun,'PISTOL');
- for(let i=0;i<5;i++){let p;if(enemy){p=fit(enemy.clone(true),1.78);p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}else p=addFallbackPerson(0,0);p.position.set((i-2)*3,0,-13-(i%2)*4);p.rotation.y=Math.PI;scene.add(p);targets.push({root:p,hp:100,alive:true,home:p.position.clone(),phase:i*.8})}
+ addWeapon(rifle,'BATTLE RIFLE');if(pistol)addWeapon(pistol,'PISTOL');
+ enemyClips=enemyGltf?.animations||[];
+ for(let i=0;i<5;i++){let p,mixer=null;if(enemyGltf){p=fit(cloneSkinned(enemyGltf),1.78);p.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(enemyClips.length){mixer=new THREE.AnimationMixer(p);const walk=enemyClips.find(c=>/walk|idle/i.test(c.name))||enemyClips[0];mixer.clipAction(walk).play()}}else p=addFallbackPerson(0,0);p.position.set((i-2)*3,0,-13-(i%2)*4);p.rotation.y=Math.PI;scene.add(p);targets.push({root:p,mixer,hp:100,alive:true,home:p.position.clone(),phase:i*.8})}
 }
 const weaponRoot=new THREE.Group();camera.add(weaponRoot);scene.add(camera);let activeWeapon='rifle',ammo=30,reserve=120,reloading=false,shotCooldown=0,weaponModel=null,weaponKick=0;
 const weapons={rifle:{url:'https://cdn.3dassets.dev/assets/19437/v1/model.glb',name:'BATTLE RIFLE',mag:30,damage:34},pistol:{url:'https://cdn.3dassets.dev/assets/19430/v1/model.glb',name:'PISTOL',mag:8,damage:75}};
@@ -49,7 +51,7 @@ const clock=new THREE.Clock();
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;shotCooldown=Math.max(0,shotCooldown-dt);weaponKick=Math.max(0,weaponKick-dt*.65);
  if(locked){const speed=keys.ShiftLeft?8:5;forward.set(-Math.sin(camera.rotation.y),0,-Math.cos(camera.rotation.y));right.set(Math.cos(camera.rotation.y),0,-Math.sin(camera.rotation.y));const move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.lengthSq())move.normalize().multiplyScalar(speed*dt);camera.position.add(move);velocityY-=12*dt;camera.position.y+=velocityY*dt;if(camera.position.y<1.7){camera.position.y=1.7;velocityY=0}}
  weaponRoot.position.z=weaponKick;weaponRoot.position.y=Math.sin(now*.008)*(locked?0.004:0);
- targets.forEach(t=>{if(t.alive){t.root.position.x=t.home.x+Math.sin(now*.00045+t.phase)*.38;t.root.rotation.y=Math.PI+Math.sin(now*.0004+t.phase)*.12}});
+ targets.forEach(t=>{if(t.mixer)t.mixer.update(dt);if(t.alive){t.root.position.x=t.home.x+Math.sin(now*.00045+t.phase)*.38;t.root.rotation.y=Math.PI+Math.sin(now*.0004+t.phase)*.12}});
  renderer.render(scene,camera);fpsFrames++;fpsTime+=dt;if(fpsTime>.7){document.querySelector('#fps').textContent=Math.round(fpsFrames/fpsTime)+' FPS';fpsFrames=0;fpsTime=0}}
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 loadAssets().then(()=>{document.querySelector('#loadmsg').textContent='Armas e operadores carregados · pronto para jogar';document.querySelector('#loading').classList.add('done')}).catch(e=>{console.error(e);document.querySelector('#loadmsg').textContent='Alguns assets não carregaram; modo de teste disponível';setTimeout(()=>document.querySelector('#loading').classList.add('done'),1500)});
